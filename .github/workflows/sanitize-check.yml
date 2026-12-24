@@ -1,0 +1,19 @@
+name: sanitize-check
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  private-details:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fail on anything that looks private
+        env:
+          # Optional repository secret: one extended regex of private terms.
+          # Kept out of this file because this file is public.
+          PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
+        run: scripts/check_private.sh

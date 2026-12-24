@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  TEMPLATE launch agent — copy to ~/Library/LaunchAgents/com.<you>.<name>.plist and
+  replace the <PLACEHOLDERS>.
+
+  Load + test:
+    PL=~/Library/LaunchAgents/com.<you>.<name>.plist
+    launchctl bootout    gui/$UID/com.<you>.<name> 2>/dev/null   # clear any stale copy
+    launchctl bootstrap  gui/$UID "$PL"
+    launchctl kickstart -k gui/$UID/com.<you>.<name>             # run once now
+    launchctl list com.<you>.<name> | grep -iE 'PID|LastExitStatus'
+    cat ~/Library/Logs/com.<you>.<name>.log
+  PASS = LastExitStatus 0, NO lingering PID, expected log output.
+
+  GOTCHAS (do not skip):
+   * Run through /bin/bash. Calling /usr/bin/python3 or node DIRECTLY fails on cloud-synced
+     paths (iCloud Drive, Dropbox, Google Drive, etc.) with "Operation not permitted" — on
+     macOS, Full Disk Access is commonly granted to a shell like /bin/bash but not to
+     arbitrary interpreters.
+   * Log paths must be LOCAL (~/Library/Logs). A cloud-synced log path => job won't start
+     (exit 78, empty log).
+   * launchd has a bare PATH — pin node/python/git below or inside the bash launcher.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.<you>.<NAME></string>
+
+  <!-- Entry point is /bin/bash running an (optionally cloud-synced) script. If the real
+       work is python/node, point bash at a tiny launcher that `exec`s the interpreter. -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string><ABSOLUTE_PATH_TO_SCRIPT.sh></string>
+    <!-- Add one <string> per argument here. -->
+  </array>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <!-- Pin your language runtime + standard bins. Example if you use nvm for Node:
+         <YOUR_HOME>/.nvm/versions/node/<version>/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+         Replace <YOUR_HOME> with your actual home directory (launchd does not expand ~ here). -->
+    <string><YOUR_HOME>/.nvm/versions/node/<VERSION>/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <!-- Choose ONE schedule form. Array of {Minute} dicts emulates cron */N. -->
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Minute</key><integer>30</integer></dict>
+    <!-- For a daily job use one dict with Hour+Minute; for weekly add Weekday. -->
+  </array>
+  <!-- Alternative: <key>StartInterval</key><integer>1800</integer>  (every 1800s) -->
+
+  <key>StandardOutPath</key>
+  <string><YOUR_HOME>/Library/Logs/com.<you>.<NAME>.log</string>
+  <key>StandardErrorPath</key>
+  <string><YOUR_HOME>/Library/Logs/com.<you>.<NAME>.log</string>
+
+  <key>RunAtLoad</key>
+  <false/>
+</dict>
+</plist>
