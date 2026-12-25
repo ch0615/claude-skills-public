@@ -43,6 +43,17 @@ Practitioners disagree on how heavy docs should be: some ship most work with no 
 
 Test: would fixing this change the decision being asked for? Yes means blocker or major. No means minor, or drop it. Refining how a metric is measured, sampled or defined is minor unless the decision depends on it. Having no outcome metric at all, only feature usage, is major when the reader is approving significant cost. For a reversible change with a stated rollback trigger, use blocker or major only for customer harm, legal exposure or data loss that rollback cannot undo. Tie-breakers, in order: customer harm, irreversibility, cost, clarity.
 
+## Verdict
+
+- **Ready:** no blocker or major.
+- **Needs work:** any blocker or major, unless the rethink test below is met. This holds however much rework the fixes take. Light tier caps most findings at minor, so there also use needs work when the doc commits to months of building with no stop condition or cheap test first. Too much process around a small change is not that: it stays ready, with advice to cut.
+- **Rethink:** the plan conflicts with the doc's own diagnosis or evidence, and you can quote both sides.
+
+Rethink test, for any doc that sets a direction (strategy, roadmap or multi-year plan, whatever its title):
+1. Find the diagnosis the doc states: the cause of the problem, such as why customers leave. Reasons from exit interviews, surveys or support data count, even if the doc never calls them a diagnosis. A goal ("cut churn") is not a diagnosis. If there is none, the verdict cannot be rethink; report the missing diagnosis as a finding.
+2. Check each major investment against that diagnosis. If most do not address it, or work against it, the verdict is rethink, even when the vision is coherent or one investment fits. Do not supply a link the doc does not make.
+3. List that conflict as the first finding, as a blocker.
+
 ## Finding rules
 
 - Every finding has: severity, location (a section name or a short quote from the user's doc, or "absent:" plus the specific missing piece), why it matters in one sentence, and a concrete fix or a question that leads to one.
@@ -52,7 +63,7 @@ Test: would fixing this change the decision being asked for? Yes means blocker o
 
 ## Output format
 
-1. **Bottom line** (2 to 3 sentences): ready (no blocker or major), needs work (direction sound; blockers or majors to fix), or rethink (the core bet or direction is wrong), the single biggest reason, and the tier used.
+1. **Bottom line** (2 to 3 sentences): ready, needs work or rethink (see Verdict), the single biggest reason, and the tier used.
 2. **Your ask:** one line answering what the author asked for or wanted from the review. If the doc states none, say what you inferred.
 3. **What is strong** (2 to 3 specifics, not generic praise).
 4. **Findings, ranked** (severity-labeled, per the finding rules).
